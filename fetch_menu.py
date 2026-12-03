@@ -120,14 +120,47 @@ def detect_meal_from_line(line: str) -> Optional[Dict[str, str]]:
 def parse_menu_changes(html: str) -> Dict:
     soup = BeautifulSoup(html, "html.parser")
     container = soup.select_one("article .entry-content") or soup
-    lines = [clean_spaces(t) for t in container.stripped_strings if clean_spaces(t)]
+    section_heading = re.compile(
+        r"^(?:јеловник\s+за\s+вртић|jelovnik\s+za\s+vrti[cć])",
+        re.IGNORECASE,
+    )
+    target_unit = re.compile(r"крцко\s+орашчић|krcko\s+orascic", re.IGNORECASE)
+    lines = []
+    heading_blocks = set()
+    for node in container.find_all(string=True):
+        line = clean_spaces(str(node))
+        if not line:
+            continue
+        # A heading's kindergarten name may be in a separate bold/span node.
+        block = node.find_parent(["p", "h1", "h2", "h3", "h4", "h5", "h6"])
+        block_text = clean_spaces(block.get_text(" ", strip=True)) if block else line
+        if section_heading.match(block_text):
+            block_id = id(block) if block else id(node)
+            if block_id not in heading_blocks:
+                lines.append(block_text)
+                heading_blocks.add(block_id)
+        else:
+            lines.append(line)
 
     entries: List[Dict] = []
     current_day: Optional[Dict] = None
     last_meal: Optional[Dict] = None
+    include_section = True
 
     for line in lines:
+        if section_heading.match(line):
+            include_section = bool(target_unit.search(normalize_for_match(line)))
+            current_day = None
+            last_meal = None
+            continue
+
         if line.upper().startswith("IZMENA JELOVNIKA") or line.startswith("ИЗМЕНА"):
+            include_section = True
+            current_day = None
+            last_meal = None
+            continue
+
+        if not include_section:
             continue
 
         date_match = DATE_RE.search(line)
