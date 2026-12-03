@@ -83,8 +83,10 @@ jobs:
 
           mapfile -t files < <(git status --porcelain | awk '{print $2}')
           if [[ "${#files[@]}" -eq 1 ]] && { [[ "${files[0]}" == "data/metadata.json" ]] || [[ "${files[0]}" == "metadata.json" ]]; }; then
-            echo "Only metadata.json changed, skipping commit."
-            exit 0
+            if python -c 'import json, pathlib, subprocess, sys; p = sys.argv[1]; old = json.loads(subprocess.check_output(["git", "show", "HEAD:" + p])); new = json.loads(pathlib.Path(p).read_text(encoding="utf-8")); sys.exit(0 if old.get("source_updated_at") == new.get("source_updated_at") else 1)' "${files[0]}"; then
+              echo "Only fetch timestamp changed, skipping commit."
+              exit 0
+            fi
           fi
 
           git config user.name "github-actions[bot]"

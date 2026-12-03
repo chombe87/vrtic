@@ -76,6 +76,11 @@ def clean_spaces(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def parse_source_updated_at(html: str) -> Optional[str]:
+    tag = BeautifulSoup(html, "html.parser").find("meta", property="og:updated_time")
+    return tag.get("content") or None if tag else None
+
+
 def parse_date_match(match: re.Match[str]) -> str:
     day, month, year = (int(part) for part in match.groups())
     return dt.date(year, month, day).isoformat()
@@ -782,6 +787,7 @@ def main() -> None:
 
     meta = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "source_updated_at": parse_source_updated_at(menu_changes_html),
         "month": args.month,
         "year": args.year,
         "sources": {
@@ -808,9 +814,14 @@ def main() -> None:
                 return
             only_meta = changed_files == {"data/metadata.json"} or changed_files == {"metadata.json"}
             if only_meta:
-                #subprocess.run(["git", "reset", "--hard"], check=False)
-                print("[git] Samo metadata izmena, ne radim ništa")
-                return
+                metadata_path = next(iter(changed_files))
+                previous = subprocess.run(
+                    ["git", "show", f"HEAD:{metadata_path}"],
+                    capture_output=True, text=True, encoding="utf-8", check=True,
+                )
+                if json.loads(previous.stdout).get("source_updated_at") == meta["source_updated_at"]:
+                    print("[git] Samo vreme preuzimanja izmenjeno, preskačem commit")
+                    return
             ts = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
             msg = f"json refresh {ts}"
             subprocess.run(["git", "add", "."], check=False)
