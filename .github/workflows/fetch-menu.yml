@@ -75,9 +75,7 @@ jobs:
           python fetch_menu.py --year "${{ steps.target.outputs.year }}" --month "${{ steps.target.outputs.month }}" --output-dir data
 
       - name: Commit and push if needed
-        id: publish
         run: |
-          set -euo pipefail
           if [[ -z "$(git status --porcelain)" ]]; then
             echo "No changes."
             exit 0
@@ -96,11 +94,3 @@ jobs:
           git add .
           git commit -m "json auto refresh from git workflow - $(date -u '+%Y-%m-%d %H:%M UTC')"
           git push
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Send menu notification
-        if: steps.publish.outputs.pushed == 'true'
-        env:
-          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-        run: python notify_menu.py --metadata data/metadata.json

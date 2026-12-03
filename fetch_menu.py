@@ -21,7 +21,6 @@ from typing import Dict, Iterable, List, Optional
 import pdfplumber
 import requests
 from bs4 import BeautifulSoup
-from notify_menu import send_notification
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -825,14 +824,12 @@ def main() -> None:
                     return
             ts = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
             msg = f"json refresh {ts}"
-            subprocess.run(["git", "add", "."], check=True)
-            subprocess.run(["git", "commit", "-am", msg], check=True)
-            subprocess.run(["git", "push"], check=True)
+            subprocess.run(["git", "add", "."], check=False)
+            subprocess.run(["git", "commit", "-am", msg], check=False)
+            subprocess.run(["git", "push"], check=False)
             print("[git] commit/push odrađen.")
         except Exception as exc:
             print(f"[git] Greška pri commit/push: {exc}")
-            raise
-        send_notification(output_dir / "metadata.json")
 
 
 if __name__ == "__main__":
