@@ -197,7 +197,19 @@ def parse_menu_changes(html: str) -> Dict:
         else:
             current_day["raw"].append(line)
 
+    inherit_group_units(entries)
     return {"entries": entries}
+
+
+def inherit_group_units(entries: List[Dict]) -> None:
+    """Carry a group's unit list to later meals, stopping at each date heading."""
+    for entry in entries:
+        group_units = []
+        for meal in entry.get("meals", []):
+            if meal.get("affected_units"):
+                group_units = meal["affected_units"]
+            elif group_units:
+                meal["affected_units"] = list(group_units)
 
 
 def find_pdf_urls_after_marker(

@@ -3,6 +3,18 @@ from fetch_menu import parse_menu_changes
 
 
 class MenuSectionsTest(unittest.TestCase):
+    def test_lunch_inherits_its_group_without_leaking_to_next_date(self):
+        html = '''<p>02.12.2026.</p><p>ДОРУЧАК – ПОГАЧИЦА.</p>
+        <p>БУБАМАРА, КРЦКО ОРАШЧИЋ.</p><p>РУЧАК – ОСЛИЋ.</p>
+        <p>02.12.2026.</p><p>ДОРУЧАК – ПРОЈА.</p>
+        <p>СПОМЕНАК, ЛАНЕ.</p><p>РУЧАК – ОСЛИЋ.</p>
+        <p>03.12.2026.</p><p>РУЧАК – САРМА.</p>'''
+        entries = parse_menu_changes(html)['entries']
+        self.assertEqual(entries[0]['meals'][1]['affected_units'], ['БУБАМАРА', 'КРЦКО ОРАШЧИЋ'])
+        self.assertEqual(entries[1]['meals'][1]['affected_units'], ['СПОМЕНАК', 'ЛАНЕ'])
+        self.assertEqual(entries[2]['meals'][0]['affected_units'], [])
+        self.assertIsNot(entries[0]['meals'][0]['affected_units'], entries[0]['meals'][1]['affected_units'])
+
     def test_scoped_sections_and_split_heading(self):
         html = '''<article><div class="entry-content">
         <p>03.12.2026. ЧЕТВРТАК</p><p>РУЧАК – ОТВОРЕНА САРМА, ХЛЕБ.</p>
