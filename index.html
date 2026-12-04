@@ -430,6 +430,7 @@
       <div class="meta-row">
         <span class="pill">Скуп: <span id="meta-month">-</span></span>
         <span class="pill">Освежено: <span id="meta-updated">-</span></span>
+        <span class="pill">На сајту вртића ажурирано: <span id="meta-source-updated">-</span></span>
       </div>
     </section>
 
@@ -527,6 +528,7 @@
     const mealsEl = document.getElementById("meals");
     const metaMonthEl = document.getElementById("meta-month");
     const metaUpdatedEl = document.getElementById("meta-updated");
+    const metaSourceUpdatedEl = document.getElementById("meta-source-updated");
     const navPrevBtn = document.getElementById("nav-prev");
     const navNextBtn = document.getElementById("nav-next");
     const navTodayBtn = document.getElementById("nav-today");
@@ -611,6 +613,10 @@
       } else {
         metaUpdatedEl.textContent = "n/a";
       }
+      const sourceDate = new Date(state.meta?.source_updated_at || "");
+      metaSourceUpdatedEl.textContent = Number.isNaN(sourceDate.getTime())
+        ? "n/a"
+        : sourceDate.toLocaleString("sr-RS", { timeZone: "Europe/Belgrade" });
     }
 
     function buildCalendar() {
