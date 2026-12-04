@@ -3,8 +3,8 @@ name: Fetch menu data
 on:
   workflow_dispatch:
   schedule:
-    # Weekdays, every hour from 06:00 to 22:00 UTC
-    - cron: "0 6-22 * * 1-5"
+    # Weekdays, hourly at :17 from 06:17 to 22:17 UTC, avoiding top-of-hour load.
+    - cron: "17 6-22 * * 1-5"
 
 permissions:
   contents: write
